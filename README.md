@@ -20,6 +20,9 @@
 
 ## Deploying
 
+### Deploy on [Render](https://render.com)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/monukodasseri-wq/teledrive)
+
 ### Deploy on [Heroku](https://heroku.com)
 [![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy)
 
@@ -56,6 +59,13 @@ pip3 install -r requirements.txt
 - `DOWNLOAD_DIRECTORY` - Custom path for downloads. Must end with a forward `/` slash. (Default to `./downloads/`)
 
 ### Deploy 
+**Using Docker (Recommended)**
+```sh
+docker build -t telegram-bot .
+docker run -d --env-file .env telegram-bot
+```
+
+**Using Python Directly**
 ```sh 
 python3 -m bot
 ```
