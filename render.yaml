@@ -1,0 +1,15 @@
+services:
+  - type: worker
+    name: telegdrivebot
+    env: docker
+    plan: starter
+    # The following environment variables should be set in the Render Dashboard
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: APP_ID
+        sync: false
+      - key: API_HASH
+        sync: false
+      - key: DOWNLOAD_DIRECTORY
+        value: ./downloads/
