@@ -26,32 +26,44 @@ async def _auth(client, message):
     user_id = message.from_user.id
     creds = gDriveDB.search(user_id)
     if creds is not None:
-        creds.refresh(Http())
-        gDriveDB._set(user_id, creds)
-        await message.reply_text(Messages.ALREADY_AUTH, quote=True)
-    else:
-        global flow
         try:
-            flow = OAuth2WebServerFlow(
-                G_DRIVE_CLIENT_ID,
-                G_DRIVE_CLIENT_SECRET,
-                OAUTH_SCOPE,
-                redirect_uri=REDIRECT_URI,
-                response_type="code",
-                access_type="offline",
-                prompt="consent",
-            )
-            auth_url = flow.step1_get_authorize_url()
-            LOGGER.info(f"AuthURL:{user_id}")
-            await message.reply_text(
-                text=Messages.AUTH_TEXT.format(auth_url),
-                quote=True,
-                reply_markup=InlineKeyboardMarkup(
-                    [[InlineKeyboardButton("Authorization URL", url=auth_url)]]
-                ),
-            )
+            creds.refresh(Http())
+            gDriveDB._set(user_id, creds)
+            await message.reply_text(Messages.ALREADY_AUTH, quote=True)
+            return
         except Exception as e:
-            await message.reply_text(f"**ERROR:** `{e}`", quote=True)
+            # Invalid/expired credentials, clear them and proceed to re-auth
+            LOGGER.warning(f"Failed to refresh credentials for {user_id}: {e}")
+            gDriveDB._clear(user_id)
+            await message.reply_text(
+                "⚠️ **Your previous authorization has expired.**\n"
+                "Please authorize again using the link below.",
+                quote=True
+            )
+    
+    # Proceed with new authorization
+    global flow
+    try:
+        flow = OAuth2WebServerFlow(
+            G_DRIVE_CLIENT_ID,
+            G_DRIVE_CLIENT_SECRET,
+            OAUTH_SCOPE,
+            redirect_uri=REDIRECT_URI,
+            response_type="code",
+            access_type="offline",
+            prompt="consent",
+        )
+        auth_url = flow.step1_get_authorize_url()
+        LOGGER.info(f"AuthURL:{user_id}")
+        await message.reply_text(
+            text=Messages.AUTH_TEXT.format(auth_url),
+            quote=True,
+            reply_markup=InlineKeyboardMarkup(
+                [[InlineKeyboardButton("Authorization URL", url=auth_url)]]
+            ),
+        )
+    except Exception as e:
+        await message.reply_text(f"**ERROR:** `{e}`", quote=True)
 
 
 @Client.on_message(
